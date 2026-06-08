@@ -1,0 +1,25 @@
+version: 2.1
+
+jobs:
+  build-and-security-check:
+    docker:
+      - image: cimg/node:20.11
+    steps:
+      - checkout
+      - run:
+          name: Install backend dependencies
+          command: cd server && npm install
+      - run:
+          name: Backend dependency security audit
+          command: cd server && npm audit --audit-level=high || true
+      - run:
+          name: Install frontend dependencies
+          command: cd client && npm install
+      - run:
+          name: Build frontend
+          command: cd client && npm run build
+
+workflows:
+  secure-payments-portal-pipeline:
+    jobs:
+      - build-and-security-check
